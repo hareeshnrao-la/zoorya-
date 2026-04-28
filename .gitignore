@@ -1,0 +1,21 @@
+# Data files (too large for GitHub)
+universal_education_training_set.csv
+universal_translator_prototype.json
+finetune_openai.jsonl
+zoorya_data.json
+
+# Fine-tuned model folder
+zoorya-finetuned/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# VS Code
+.vscode/
+
+# Environment variables (never share API keys)
+.env
+*.env

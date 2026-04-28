@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zoorya | AI</title>
+  <style>
+    :root {
+      --soft-gold: #d4af37;
+      --muted-silver: #f1f2f6;
+      --sarvam-gradient: linear-gradient(135deg, #FF5F6D 0%, #FFC371 100%);
+      --text-dark: #2d3436;
+      --glass: rgba(255, 255, 255, 0.9);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #fafafa;
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      padding: 15px 20px;
+      overflow-x: auto;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .tab-nav { display: flex; gap: 12px; }
+
+    .tab-link {
+      padding: 10px 20px;
+      border-radius: 20px;
+      color: #636e72;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .tab-link.active {
+      background: var(--sarvam-gradient);
+      color: white;
+      box-shadow: 0 4px 10px rgba(255, 95, 109, 0.2);
+    }
+
+    .main-content {
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .content-section { display: none; width: 100%; }
+    .content-section.active { display: block; animation: fadeIn 0.4s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .logo-h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      margin: 0;
+      background: var(--sarvam-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+    }
+
+    .lang-switch {
+      font-weight: 600;
+      color: var(--soft-gold);
+      cursor: pointer;
+      padding: 8px 15px;
+      border: 1px solid #eee;
+      border-radius: 20px;
+      background: white;
+      transition: 0.2s;
+    }
+
+    .lang-switch:hover { background: #fffdf5; border-color: var(--soft-gold); }
+
+    .mode-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0;
+      justify-content: center;
+    }
+
+    .mode-opt {
+      padding: 10px 18px;
+      border: 1px solid #eee;
+      background: white;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #7f8c8d;
+      transition: 0.2s;
+    }
+
+    .mode-opt.active {
+      border-color: var(--soft-gold);
+      color: var(--soft-gold);
+      background: #fffdf5;
+      box-shadow: 0 2px 8px rgba(212, 175, 55, 0.1);
+    }
+
+    .form-card {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      border: 1px solid #eee;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #555; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus, textarea:focus { border-color: #FFC371; box-shadow: 0 0 0 3px rgba(255, 195, 113, 0.1); }
+
+    .btn-submit {
+      background: var(--sarvam-gradient);
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 12px;
+      width: 100%;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+
+    .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .plan-card {
+      background: white;
+      padding: 30px 20px;
+      border-radius: 20px;
+      border: 1px solid #eee;
+      text-align: center;
+      transition: 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan-card.featured {
+      border: 2px solid var(--soft-gold);
+      transform: scale(1.02);
+      background: linear-gradient(to bottom, #fff, #fffdf5);
+    }
+
+    .price { font-size: 28px; font-weight: 800; margin: 15px 0; color: var(--text-dark); }
+    .price span { font-size: 14px; font-weight: 400; color: #999; }
+
+    .response-box {
+      margin-top: 20px;
+      padding: 20px;
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #eee;
+      min-height: 80px;
+      color: #444;
+      font-size: 15px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .doubt-card {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .sidebar {
+        width: 240px;
+        height: 100vh;
+        position: fixed;
+        border-bottom: none;
+        border-right: 1px solid #eee;
+        flex-direction: column;
+        padding: 40px 20px;
+      }
+      .tab-nav { flex-direction: column; }
+      .main-content { margin-left: 260px; padding: 60px; max-width: 900px; }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div style="font-weight: 700; color: #aaa; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; padding-left: 10px;">Explorer</div>
+    <nav class="tab-nav">
+      <div class="tab-link active" data-tab="home">🏠 Home</div>
+      <div class="tab-link" data-tab="form">📝 Registration</div>
+      <div class="tab-link" data-tab="plans">💎 Plans</div>
+      <div class="tab-link" data-tab="lessons">📚 Lessons</div>
+      <div class="tab-link" data-tab="doubts">❓ Doubts</div>
+      <div class="tab-link" data-tab="homework">✍️ Homework</div>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="header-row">
+      <h1 class="logo-h1" id="logoText">Zoorya</h1>
+      <div class="lang-switch" id="langBtn">ಕನ್ನಡ</div>
+    </header>
+
+    <!-- HOME -->
+    <section id="home" class="content-section active">
+      <h2 style="margin-top: 0;">Welcome, Scholar</h2>
+      <p style="color: #666;">Choose a mood to tailor your AI experience.</p>
+      <div class="mode-box">
+        <button class="mode-opt active">Descriptive</button>
+        <button class="mode-opt">Serious</button>
+        <button class="mode-opt">Funny</button>
+        <button class="mode-opt">Study</button>
+        <button class="mode-opt">Creative</button>
+      </div>
+      <textarea id="moodText" style="min-height: 150px;" placeholder="What are we learning today?"></textarea>
+      <button class="btn-submit" id="generateBtn">Generate Response</button>
+      <div class="response-box" id="responseBox"></div>
+    </section>
+
+    <!-- REGISTRATION -->
+    <section id="form" class="content-section">
+      <h2>Student Registration</h2>
+      <div class="form-card">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg_name" placeholder="e.g. Aarav Sharma">
+        </div>
+        <div style="display: flex; gap: 15px;">
+          <div class="form-group" style="flex: 1;">
+            <label>Class</label>
+            <input type="text" id="reg_class" placeholder="7th Grade">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Section</label>
+            <input type="text" id="reg_section" placeholder="B">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Interested Topic</label>
+          <input type="text" id="reg_topic" placeholder="e.g. Mathematics, Science, History...">
+        </div>
+        <button class="btn-submit" id="submitRegBtn">Submit Details</button>
+        <p id="regStatus" style="text-align:center; color: green; margin-top: 10px;"></p>
+      </div>
+    </section>
+
+    <!-- PLANS -->
+    <section id="plans" class="content-section">
+      <h2>Membership Plans</h2>
+      <div class="plans-grid">
+        <div class="plan-card">
+          <h3>Free</h3>
+          <div class="price">₹0</div>
+          <p style="flex-grow: 1; color: #666; font-size: 14px;">5 AI interactions per day. Basic subject support.</p>
+          <button class="lang-switch" style="width: 100%; margin-top: 15px;">Active</button>
+        </div>
+        <div class="plan-card featured">
+          <h3>Premium</h3>
+          <div class="price">₹499<span>/mo</span></div>
+          <p style="flex-grow: 1; color: #666; font-size: 14px;">Unlimited queries, homework help, and Sanskrit support.</p>
+          <button class="btn-submit">Upgrade Now</button>
+        </div>
+        <div class="plan-card">
+          <h3>Pro</h3>
+          <div class="price">₹999<span>/mo</span></div>
+          <p style="flex-grow: 1; color: #666; font-size: 14px;">Personalized study tracks and exam prep modules.</p>
+          <button class="lang-switch" style="width: 100%; margin-top: 15px;">Get Pro</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSONS -->
+    <section id="lessons" class="content-section">
+      <h2>Lessons</h2>
+      <div class="form-card" style="margin-bottom: 20px;">
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" id="lesson_subject" placeholder="e.g. Science">
+        </div>
+        <div class="form-group">
+          <label>Topic</label>
+          <input type="text" id="lesson_topic" placeholder="e.g. Photosynthesis">
+        </div>
+        <div class="form-group">
+          <label>Explanation</label>
+          <textarea id="lesson_explanation" style="min-height: 100px;" placeholder="Explain the lesson..."></textarea>
+        </div>
+        <button class="btn-submit" id="submitLessonBtn">Submit Lesson</button>
+        <p id="lessonStatus" style="text-align:center; color: green; margin-top: 10px;"></p>
+      </div>
+      <button class="lang-switch" id="loadLessonsBtn" style="margin-bottom: 15px;">Load All Lessons</button>
+      <div id="lessonsList"></div>
+    </section>
+
+    <!-- DOUBTS -->
+    <section id="doubts" class="content-section">
+      <h2>Doubts</h2>
+      <div class="form-card" style="margin-bottom: 20px;">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="doubt_name" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label>Topic</label>
+          <input type="text" id="doubt_topic" placeholder="Topic of doubt">
+        </div>
+        <div class="form-group">
+          <label>Doubt</label>
+          <textarea id="doubt_text" style="min-height: 100px;" placeholder="Type your doubt here..."></textarea>
+        </div>
+        <button class="btn-submit" id="submitDoubtBtn">Submit Doubt</button>
+        <p id="doubtStatus" style="text-align:center; color: green; margin-top: 10px;"></p>
+      </div>
+      <button class="lang-switch" id="loadDoubtsBtn" style="margin-bottom: 15px;">View All Doubts</button>
+      <div id="doubtsList"></div>
+    </section>
+
+    <!-- HOMEWORK -->
+    <section id="homework" class="content-section">
+      <h2>Homework</h2>
+      <div class="form-card" style="margin-bottom: 20px;">
+        <div class="form-group">
+          <label>Student Name</label>
+          <input type="text" id="hw_name" placeholder="Student name">
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" id="hw_subject" placeholder="e.g. Mathematics">
+        </div>
+        <div class="form-group">
+          <label>Topic</label>
+          <input type="text" id="hw_topic" placeholder="e.g. Fractions">
+        </div>
+        <div class="form-group">
+          <label>Task</label>
+          <textarea id="hw_task" style="min-height: 80px;" placeholder="Describe the homework task..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="hw_due">
+        </div>
+        <button class="btn-submit" id="assignHwBtn">Assign Homework</button>
+        <p id="hwStatus" style="text-align:center; color: green; margin-top: 10px;"></p>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px;">
+        <input type="text" id="hw_search" placeholder="Enter student name to search..." style="flex: 1;">
+        <button class="lang-switch" id="loadHwBtn">Search</button>
+      </div>
+      <div id="hwList"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const API = "http://localhost:8000";
+
+    // ── Tab Navigation ──────────────────────────────────────────────
+    document.querySelectorAll('.tab-link').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab-link').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.getAttribute('data-tab')).classList.add('active');
+      });
+    });
+
+    // ── Language Toggle ─────────────────────────────────────────────
+    document.getElementById('langBtn').addEventListener('click', () => {
+      const logo = document.getElementById('logoText');
+      const btn = document.getElementById('langBtn');
+      if (logo.innerText === "Zoorya") {
+        logo.innerText = "ಸೂರ್ಯ";
+        btn.innerText = "English";
+      } else {
+        logo.innerText = "Zoorya";
+        btn.innerText = "ಕನ್ನಡ";
+      }
+    });
+
+    // ── Mood Selection ──────────────────────────────────────────────
+    let currentMood = "Descriptive";
+    document.querySelectorAll('.mode-opt').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        document.querySelectorAll('.mode-opt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMood = btn.innerText;
+        try {
+          await fetch(`${API}/select_mood/`, {
+            method: "POST",
+            body: new URLSearchParams({ mood: currentMood })
+          });
+        } catch (e) {
+          console.error("Mood save failed:", e);
+        }
+      });
+    });
+
+    // ── Generate Response (Home) ────────────────────────────────────
+    document.getElementById('generateBtn').addEventListener('click', async () => {
+      const text = document.getElementById('moodText').value.trim();
+      if (!text) return;
+      const box = document.getElementById('responseBox');
+      box.style.display = 'block';
+      box.innerHTML = `<em>Zoorya is thinking...</em>`;
+      try {
+        const res = await fetch(`${API}/generate/`, {
+          method: "POST",
+          body: new URLSearchParams({ question: text, mood: currentMood })
+        });
+        const data = await res.json();
+        if (data.error) {
+          box.innerHTML = `<span style="color:red;">⚠️ ${data.error}</span>`;
+        } else {
+          box.innerHTML = `<strong>Zoorya (${currentMood} mode):</strong><br><br>${data.answer.replace(/\n/g, '<br>')}`;
+        }
+      } catch (e) {
+        box.innerHTML = `<span style="color:red;">Could not connect to backend. Is the server running?</span>`;
+      }
+    });
+
+    // ── Registration ────────────────────────────────────────────────
+    document.getElementById('submitRegBtn').addEventListener('click', async () => {
+      const name = document.getElementById('reg_name').value.trim();
+      const class_name = document.getElementById('reg_class').value.trim();
+      const section = document.getElementById('reg_section').value.trim();
+      const interested_topic = document.getElementById('reg_topic').value;
+      if (!name || !class_name || !section) {
+        alert("Please fill in all fields.");
+        return;
+      }
+      try {
+        const res = await fetch(`${API}/save_student_form/`, {
+          method: "POST",
+          body: new URLSearchParams({ name, class_name, section, interested_topic })
+        });
+        const data = await res.json();
+        document.getElementById('regStatus').innerText = data.message || "Submitted!";
+      } catch (e) {
+        alert("Could not connect to backend. Is the server running?");
+      }
+    });
+
+    // ── Lessons ─────────────────────────────────────────────────────
+    document.getElementById('submitLessonBtn').addEventListener('click', async () => {
+      const subject = document.getElementById('lesson_subject').value.trim();
+      const topic = document.getElementById('lesson_topic').value.trim();
+      const explanation = document.getElementById('lesson_explanation').value.trim();
+      if (!subject || !topic || !explanation) { alert("Please fill in all fields."); return; }
+      try {
+        const res = await fetch(`${API}/submit_lesson/`, {
+          method: "POST",
+          body: new URLSearchParams({ subject, topic, explanation })
+        });
+        const data = await res.json();
+        document.getElementById('lessonStatus').innerText = data.message || "Submitted!";
+      } catch (e) {
+        alert("Could not connect to backend.");
+      }
+    });
+
+    document.getElementById('loadLessonsBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${API}/get_lessons/`);
+        const data = await res.json();
+        const container = document.getElementById('lessonsList');
+        if (!data.lessons.length) { container.innerHTML = "<p>No lessons yet.</p>"; return; }
+        container.innerHTML = data.lessons.map(l =>
+          `<div class="doubt-card"><strong>${l.subject} — ${l.topic}</strong><p>${l.explanation}</p></div>`
+        ).join('');
+      } catch (e) {
+        alert("Could not connect to backend.");
+      }
+    });
+
+    // ── Doubts ──────────────────────────────────────────────────────
+    document.getElementById('submitDoubtBtn').addEventListener('click', async () => {
+      const student_name = document.getElementById('doubt_name').value.trim();
+      const topic = document.getElementById('doubt_topic').value.trim();
+      const doubt = document.getElementById('doubt_text').value.trim();
+      if (!student_name || !topic || !doubt) { alert("Please fill in all fields."); return; }
+      try {
+        const res = await fetch(`${API}/add_doubt/`, {
+          method: "POST",
+          body: new URLSearchParams({ student_name, topic, doubt })
+        });
+        const data = await res.json();
+        document.getElementById('doubtStatus').innerText = data.message || "Submitted!";
+      } catch (e) {
+        alert("Could not connect to backend.");
+      }
+    });
+
+    document.getElementById('loadDoubtsBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${API}/get_doubts/`);
+        const data = await res.json();
+        const container = document.getElementById('doubtsList');
+        if (!data.doubts.length) { container.innerHTML = "<p>No doubts submitted yet.</p>"; return; }
+        container.innerHTML = data.doubts.map(d =>
+          `<div class="doubt-card"><strong>${d.student_name}</strong> — <em>${d.topic}</em><p>${d.doubt}</p></div>`
+        ).join('');
+      } catch (e) {
+        alert("Could not connect to backend.");
+      }
+    });
+
+    // ── Homework ────────────────────────────────────────────────────
+    document.getElementById('assignHwBtn').addEventListener('click', async () => {
+      const student_name = document.getElementById('hw_name').value.trim();
+      const subject = document.getElementById('hw_subject').value.trim();
+      const topic = document.getElementById('hw_topic').value.trim();
+      const homework_task = document.getElementById('hw_task').value.trim();
+      const due_date = document.getElementById('hw_due').value;
+      if (!student_name || !subject || !topic || !homework_task || !due_date) { alert("Please fill in all fields."); return; }
+      try {
+        const res = await fetch(`${API}/assign_homework/`, {
+          method: "POST",
+          body: new URLSearchParams({ student_name, subject, topic, homework_task, due_date })
+        });
+        const data = await res.json();
+        document.getElementById('hwStatus').innerText = data.message || "Assigned!";
+      } catch (e) {
+        alert("Could not connect to backend.");
+      }
+    });
+
+    document.getElementById('loadHwBtn').addEventListener('click', async () => {
+      const name = document.getElementById('hw_search').value.trim();
+      if (!name) { alert("Enter a student name to search."); return; }
+      try {
+        const res = await fetch(`${API}/get_homework/${encodeURIComponent(name)}`);
+        const data = await res.json();
+        const container = document.getElementById('hwList');
+        if (data.message) { container.innerHTML = `<p>${data.message}</p>`; return; }
+        container.innerHTML = data.homework_list.map(h =>
+          `<div class="doubt-card"><strong>${h.subject} — ${h.topic}</strong><p>${h.homework_task}</p><small>Due: ${h.due_date}</small></div>`
+        ).join('');
+      } catch (e) {
+        alert("Could not connect to backend.");
+      }
+    });
+  </script>
+
+</body>
+</html>
